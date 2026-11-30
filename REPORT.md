@@ -4,26 +4,27 @@
 
 ## 0. 팀 정보
 
-| 반 | 팀명 | 팀원 | 구현·리뷰 방식 |
-| --- | --- | --- | --- |
-|  |  |  |  |
+| 반   | 팀명 | 팀원   | 구현·리뷰 방식   |
+|-----|----|------|------------|
+| 303 | 3  | 이현지B | 각자 구현 후 비교 |
+| 303 | 3  | 최무헌  | 각자 구현 후 비교 |
 
 ## 1. 전체 학습 흐름
 
 실제 실행한 batch의 shape를 채우세요.
 
 ```text
-x_batch                       (B, 784)
--> Affine 1                   (B, H)
--> ReLU                       (B, H)
--> Affine 2 / logits          (B, 10)
+x_batch                       (128, 784)
+-> Affine 1                   (128, 128)
+-> ReLU                       (128, 128)
+-> Affine 2 / logits          (128, 10)
 -> SoftmaxWithLoss            scalar
 
 loss
--> dlogits                    (B, 10)
--> Affine 2 backward          dW2 / db2 / dx
--> ReLU backward              (B, H)
--> Affine 1 backward          dW1 / db1 / dx
+-> dlogits                    (128, 10)
+-> Affine 2 backward          dW2 (128, 10) / db2 (10,) / dx (128, 128)
+-> ReLU backward              (128, 128)
+-> Affine 1 backward          dW1 (784, 128) / db1 (128,) / dx (128, 784)
 -> optimizer update
 ```
 
@@ -60,11 +61,11 @@ loss
 
 | 검증 | 실행 조건 | 결과 | 무엇을 확인했는가 |
 | --- | --- | --- | --- |
-| 작은 배열 단위 테스트 | 각 함수 |  | 값과 shape |
-| 초기 loss | `ln(10)`과 비교 |  | 출력층 forward |
-| gradient check | 최대 상대 오차 |  | backward 수학적 일치 |
-| 학습 Smoke | 인공 데이터 |  ->  | 네 단계 연결과 parameter 변화 |
-| 전체 테스트 | `pytest tests/ -v` |  | 전체 불변조건 |
+| 작은 배열 단위 테스트 | 각 함수 | Day1 13 passed, Day2 26 passed, Day3 10 passed | 값과 shape |
+| 초기 loss | `ln(10)`과 비교 | 2.4359 (ln(10) = 2.3026), 확률 합 1.0 | 출력층 forward |
+| gradient check | 최대 상대 오차 | 0.00e+00 (기준 1e-06), True — hidden 16, 8 samples, 6 checks | backward 수학적 일치 |
+| 학습 Smoke | 인공 데이터 | 1.650 -> 0.007, 모든 parameter 변화 True (Adam lr 0.001, 5 epochs, batch 128) | 네 단계 연결과 parameter 변화 |
+| 전체 테스트 | `pytest tests/ -v` | 36 passed in 0.73s | 전체 불변조건 |
 
 인공 데이터 정확도 검사는 학습 연결을 확인하는 테스트일 뿐 MNIST 성능 목표가 아닙니다.
 
@@ -72,16 +73,18 @@ loss
 
 | 항목 | 값 |
 | --- | --- |
-| hidden size |  |
-| optimizer / learning rate |  |
-| epochs / batch size |  |
-| 파라미터 수 |  |
-| 첫 epoch loss |  |
-| 마지막 epoch loss |  |
-| 관찰한 정확도 |  |
-| 실행 시간 |  |
+| hidden size | 128 |
+| optimizer / learning rate | SGD / 0.1 |
+| epochs / batch size | 10 / 128 |
+| 파라미터 수 | 101,770 |
+| 첫 epoch loss | 0.4561 |
+| 마지막 epoch loss | 0.0903 |
+| 관찰한 정확도 | 97.05% (test 10,000장) |
+| 실행 시간 | 약 6.7s (10 epochs) |
 
 정확도는 실행 상태를 관찰하기 위한 값이며 제출 통과 기준이 아닙니다. 학습 전후 예측이 어떻게 달라졌는지 한두 문장으로 적으세요.
+
+학습 전 모델은 test 앞 10장을 `[3 2 2 3 2 2 2 2 1 0]`으로 예측해 정답 `[7 2 1 0 4 1 4 9 5 9]`과 1개만 맞았고, 대부분 2로 쏠려 있었습니다. 학습 후에는 `[7 2 1 0 4 1 4 9 6 9]`로 9번째(정답 5 → 6)를 제외한 9개를 맞혔습니다.
 
 ## 5. 오류와 해결 과정
 
