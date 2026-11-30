@@ -128,7 +128,7 @@ ReLU(x) = max(0, x)
 
 #### 계단 함수와 비교
 
-![activation functions](docs/activation functions.png)
+![activation functions](<docs/activation functions.png>)
 
 | 비교 항목 | 계단 함수 | ReLU |
 |---|---|---|
